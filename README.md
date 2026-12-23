@@ -13,5 +13,5 @@ Open the local address Vite prints in Chrome. Add `?film` to the address to watc
 
 ## Personalize the portrait
 
-The hero uses an illustrated portrait derived from Rudra's supplied photo. The cutout is in `assets/me-cutout.png`; `assets/me-illustrated.png` keeps the flat grey background used to make the cutout.
+The hero uses an illustrated portrait derived from Rudra's supplied photo. The transparent cutout is in `assets/me-cutout.png`.
 
