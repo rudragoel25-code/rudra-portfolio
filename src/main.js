@@ -63,7 +63,18 @@ if (!reduced) {
         const delay = Math.max(0, brushBusyUntil - now);
         brushBusyUntil = now + delay + duration;
         const lines = [];
-        [...letters].map((letter) => ({ letter, rect: letter.getBoundingClientRect() }))
+        [...letters].map((letter) => {
+          const rect = letter.getBoundingClientRect();
+          return {
+            letter,
+            rect: {
+              left: rect.left + window.scrollX,
+              right: rect.right + window.scrollX,
+              top: rect.top + window.scrollY,
+              height: rect.height
+            }
+          };
+        })
           .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)
           .forEach((item) => {
             let line = lines.find((candidate) => Math.abs(candidate.top - item.rect.top) < Math.max(8, item.rect.height * .45));
@@ -82,7 +93,7 @@ if (!reduced) {
           const first = items[0].rect;
           const last = items[items.length - 1].rect;
           const start = lineIndex * step;
-          timeline.set(brush, { left: first.left - 4, top: Math.max(55, first.top + first.height * .35), rotation: 35, opacity: .95 }, start);
+          timeline.set(brush, { left: first.left - 4, top: first.top + first.height * .35, rotation: 35, opacity: .95 }, start);
           timeline.to(brush, { left: last.right + 3, duration: step, ease: 'none' }, start);
           items.forEach(({ letter }, letterIndex) => {
             const fraction = letterIndex / Math.max(items.length - 1, 1);
