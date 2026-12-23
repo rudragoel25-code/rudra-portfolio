@@ -54,10 +54,21 @@ if (!reduced) {
         const box = el.getBoundingClientRect();
         const letters = splitLetters(el);
         gsap.set(letters, { opacity: 0 });
-        const duration = Math.max(.75, Math.min(3.8, letters.length * .035));
+        const duration = Math.max(.75, Math.min(1.3, letters.length * .012));
         const now = gsap.globalTimeline.time();
         const delay = Math.max(0, brushBusyUntil - now);
         brushBusyUntil = now + delay + duration;
+        const lines = [];
+        [...letters].map((letter) => ({ letter, rect: letter.getBoundingClientRect() }))
+          .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)
+          .forEach((item) => {
+            let line = lines.find((candidate) => Math.abs(candidate.top - item.rect.top) < Math.max(8, item.rect.height * .45));
+            if (!line) { line = { top: item.rect.top, items: [] }; lines.push(line); }
+            line.items.push(item);
+          });
+        const leftTrack = lines.flatMap((line) => line.items.slice(0, Math.ceil(line.items.length / 2)));
+        const rightTrack = lines.flatMap((line) => line.items.slice(Math.ceil(line.items.length / 2)).reverse());
+        const step = duration / Math.max(leftTrack.length, rightTrack.length, 1);
         const timeline = gsap.timeline({ delay, onComplete: () => {
           gsap.set(brushes, { opacity: 0 });
           painted += 1;
@@ -65,13 +76,16 @@ if (!reduced) {
           gsap.to(progress, { width: `${painted / total * 100}%`, duration: .5 });
         }});
         timeline.to(el, { clipPath: 'inset(0 0% 0 0)', duration: .55, ease: 'power1.inOut' }, 0);
-        letters.forEach((letter, letterIndex) => {
-          const brush = brushes[letterIndex % brushes.length];
-          const rect = letter.getBoundingClientRect();
-          const t = Math.floor(letterIndex / brushes.length) * .035;
-          timeline.set(brush, { left: rect.left - 4, top: Math.max(70, rect.top + rect.height * .35), rotation: 28 + ((letterIndex + index) % 5) * 7, opacity: .95 }, t);
-          timeline.to(brush, { left: rect.right + 2, duration: .035, ease: 'none' }, t);
-          timeline.set(letter, { opacity: 1 }, t + .02);
+        [leftTrack, rightTrack].forEach((track, brushIndex) => {
+          const brush = brushes[brushIndex];
+          track.forEach(({ letter, rect }, letterIndex) => {
+            const t = letterIndex * step;
+            const from = brushIndex === 0 ? rect.left - 4 : rect.right + 4;
+            const to = brushIndex === 0 ? rect.right + 2 : rect.left - 2;
+            timeline.set(brush, { left: from, top: Math.max(70, rect.top + rect.height * .35), rotation: brushIndex === 0 ? 35 : -35, opacity: .95 }, t);
+            timeline.to(brush, { left: to, duration: step, ease: 'none' }, t);
+            timeline.set(letter, { opacity: 1 }, t + step * .4);
+          });
         });
       }
     });
