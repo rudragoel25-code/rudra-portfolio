@@ -16,7 +16,7 @@ if (!reduced) {
 
   const reveals = gsap.utils.toArray('.reveal');
   const total = reveals.length;
-  let painted = 0;
+  const started = new Set();
   let brushBusyUntil = 0;
   const brush = document.querySelector('.brush-cursor');
   const progress = document.querySelector('#paint-progress');
@@ -50,6 +50,9 @@ if (!reduced) {
       once: true,
       onEnter: () => {
         el.classList.add('is-painted');
+        started.add(el);
+        count.textContent = `${started.size} / ${total} layers`;
+        gsap.to(progress, { width: `${started.size / total * 100}%`, duration: .25 });
         const opacity = el.classList.contains('hero-word') ? (Number.parseFloat(getComputedStyle(el).getPropertyValue('--word-opacity')) || 0.1) : 1;
         gsap.set(el, { visibility: 'visible', opacity });
         const box = el.getBoundingClientRect();
@@ -71,9 +74,7 @@ if (!reduced) {
         const step = duration / Math.max(lines.length, 1);
         const timeline = gsap.timeline({ delay, onComplete: () => {
           gsap.set(brush, { opacity: 0 });
-          painted += 1;
-          count.textContent = `${painted} / ${total} layers`;
-          gsap.to(progress, { width: `${painted / total * 100}%`, duration: .5 });
+
         }});
         timeline.to(el, { clipPath: 'inset(0 0% 0 0)', duration: .55, ease: 'power1.inOut' }, 0);
         lines.forEach((line, lineIndex) => {
@@ -98,7 +99,7 @@ if (!reduced) {
     reveals.forEach((el) => { el.classList.remove('is-painted'); gsap.set(el, { clipPath: 'inset(0 100% 0 0)', visibility: 'hidden', opacity: 0 }); gsap.set(el.querySelectorAll('.paint-letter'), { opacity: 0 }); });
     gsap.set(brush, { opacity: 0 });
     brushBusyUntil = gsap.globalTimeline.time();
-    painted = 0; count.textContent = `0 / ${total} layers`; gsap.set(progress, { width: 0 });
+    started.clear(); count.textContent = `0 / ${total} layers`; gsap.set(progress, { width: 0 });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => ScrollTrigger.refresh(), 500);
   });
