@@ -21,6 +21,7 @@ if (!reduced) {
   const brushes = [...document.querySelectorAll('.brush-cursor')];
   const progress = document.querySelector('#paint-progress');
   const count = document.querySelector('#paint-numbers');
+  count.textContent = `0 / ${total} layers`;
   const splitLetters = (root) => {
     if (root.querySelector('.paint-letter')) return [...root.querySelectorAll('.paint-letter')];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
