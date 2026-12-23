@@ -18,7 +18,7 @@ if (!reduced) {
   const total = reveals.length;
   let painted = 0;
   let brushBusyUntil = 0;
-  const brushes = [...document.querySelectorAll('.brush-cursor')];
+  const brush = document.querySelector('.brush-cursor');
   const progress = document.querySelector('#paint-progress');
   const count = document.querySelector('#paint-numbers');
   count.textContent = `0 / ${total} layers`;
@@ -50,11 +50,12 @@ if (!reduced) {
       once: true,
       onEnter: () => {
         el.classList.add('is-painted');
-        gsap.set(el, { visibility: 'visible', opacity: 1 });
+        const opacity = el.classList.contains('hero-word') ? (Number.parseFloat(getComputedStyle(el).getPropertyValue('--word-opacity')) || 0.1) : 1;
+        gsap.set(el, { visibility: 'visible', opacity });
         const box = el.getBoundingClientRect();
         const letters = splitLetters(el);
         gsap.set(letters, { opacity: 0 });
-        const duration = Math.max(.75, Math.min(1.3, letters.length * .012));
+        const duration = Math.max(.38, Math.min(.72, letters.length * .0045));
         const now = gsap.globalTimeline.time();
         const delay = Math.max(0, brushBusyUntil - now);
         brushBusyUntil = now + delay + duration;
@@ -66,36 +67,36 @@ if (!reduced) {
             if (!line) { line = { top: item.rect.top, items: [] }; lines.push(line); }
             line.items.push(item);
           });
-        const leftTrack = lines.flatMap((line) => line.items.slice(0, Math.ceil(line.items.length / 2)));
-        const rightTrack = lines.flatMap((line) => line.items.slice(Math.ceil(line.items.length / 2)).reverse());
-        const step = duration / Math.max(leftTrack.length, rightTrack.length, 1);
+        
+        const step = duration / Math.max(lines.length, 1);
         const timeline = gsap.timeline({ delay, onComplete: () => {
-          gsap.set(brushes, { opacity: 0 });
+          gsap.set(brush, { opacity: 0 });
           painted += 1;
           count.textContent = `${painted} / ${total} layers`;
           gsap.to(progress, { width: `${painted / total * 100}%`, duration: .5 });
         }});
         timeline.to(el, { clipPath: 'inset(0 0% 0 0)', duration: .55, ease: 'power1.inOut' }, 0);
-        [leftTrack, rightTrack].forEach((track, brushIndex) => {
-          const brush = brushes[brushIndex];
-          track.forEach(({ letter, rect }, letterIndex) => {
-            const t = letterIndex * step;
-            const from = brushIndex === 0 ? rect.left - 4 : rect.right + 4;
-            const to = brushIndex === 0 ? rect.right + 2 : rect.left - 2;
-            timeline.set(brush, { left: from, top: Math.max(70, rect.top + rect.height * .35), rotation: brushIndex === 0 ? 35 : -35, opacity: .95 }, t);
-            timeline.to(brush, { left: to, duration: step, ease: 'none' }, t);
-            timeline.set(letter, { opacity: 1 }, t + step * .4);
+        lines.forEach((line, lineIndex) => {
+          const items = line.items;
+          const first = items[0].rect;
+          const last = items[items.length - 1].rect;
+          const start = lineIndex * step;
+          timeline.set(brush, { left: first.left - 4, top: Math.max(55, first.top + first.height * .35), rotation: 35, opacity: .95 }, start);
+          timeline.to(brush, { left: last.right + 3, duration: step, ease: 'none' }, start);
+          items.forEach(({ letter }, letterIndex) => {
+            const fraction = letterIndex / Math.max(items.length - 1, 1);
+            timeline.set(letter, { opacity: 1 }, start + fraction * step);
           });
         });
       }
     });
   });
-  document.querySelectorAll('a,button').forEach((item) => item.addEventListener('mouseenter', () => gsap.to(brushes, { scale: 1.12, duration: .2 })));
-  document.querySelectorAll('a,button').forEach((item) => item.addEventListener('mouseleave', () => gsap.to(brushes, { scale: 1, duration: .2 })));
+  document.querySelectorAll('a,button').forEach((item) => item.addEventListener('mouseenter', () => gsap.to(brush, { scale: 1.12, duration: .2 })));
+  document.querySelectorAll('a,button').forEach((item) => item.addEventListener('mouseleave', () => gsap.to(brush, { scale: 1, duration: .2 })));
   gsap.to('.hero-word', { xPercent: -3, ease: 'none', scrollTrigger: { trigger: '.hero', scrub: true, start: 'top top', end: 'bottom top' } });
   document.querySelector('#replay').addEventListener('click', () => {
     reveals.forEach((el) => { el.classList.remove('is-painted'); gsap.set(el, { clipPath: 'inset(0 100% 0 0)', visibility: 'hidden', opacity: 0 }); gsap.set(el.querySelectorAll('.paint-letter'), { opacity: 0 }); });
-    gsap.set(brushes, { opacity: 0 });
+    gsap.set(brush, { opacity: 0 });
     brushBusyUntil = gsap.globalTimeline.time();
     painted = 0; count.textContent = `0 / ${total} layers`; gsap.set(progress, { width: 0 });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -113,4 +114,5 @@ slider.addEventListener('click', () => {
   moved = !moved;
   gsap.to(slider, { x: moved ? 200 : 0, rotation: moved ? 180 : 0, duration: .65, ease: 'back.out(1.6)' });
 });
+
 
