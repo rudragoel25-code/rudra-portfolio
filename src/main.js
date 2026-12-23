@@ -27,7 +27,7 @@ if (!reduced) {
       once: true,
       onEnter: () => {
         el.classList.add('is-painted');
-        gsap.set(el, { visibility: 'visible' });
+        gsap.set(el, { visibility: 'visible', opacity: 1 });
         const box = el.getBoundingClientRect();
         const brush = document.querySelector('.brush-cursor');
         const x0 = Math.max(12, box.left - 65);
@@ -48,7 +48,7 @@ if (!reduced) {
   document.querySelectorAll('a,button').forEach((item) => item.addEventListener('mouseleave', () => gsap.to(brush, { scale: 1, duration: .2 })));
   gsap.to('.hero-word', { xPercent: -3, ease: 'none', scrollTrigger: { trigger: '.hero', scrub: true, start: 'top top', end: 'bottom top' } });
   document.querySelector('#replay').addEventListener('click', () => {
-    reveals.forEach((el) => { el.classList.remove('is-painted'); gsap.set(el, { clipPath: 'inset(0 100% 0 0)', visibility: 'hidden' }); });
+    reveals.forEach((el) => { el.classList.remove('is-painted'); gsap.set(el, { clipPath: 'inset(0 100% 0 0)', visibility: 'hidden', opacity: 0 }); });
     painted = 0; count.textContent = `0 / ${total} layers`; gsap.set(progress, { width: 0 });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => ScrollTrigger.refresh(), 500);
@@ -65,3 +65,26 @@ slider.addEventListener('click', () => {
   moved = !moved;
   gsap.to(slider, { x: moved ? 200 : 0, rotation: moved ? 180 : 0, duration: .65, ease: 'back.out(1.6)' });
 });
+
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.js', LF will be replaced by CRLF the next time Git touches it
+ README.md   | 2 +-
+ src/main.js | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+# Rudra Goel — Portfolio
+
+A one-page portfolio built with Vite, plain HTML/CSS/JavaScript, GSAP ScrollTrigger and Lenis.
+
+## Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+Open the local address Vite prints in Chrome. Add `?film` to the address to watch a slow automatic scroll through the page. Use the “Replay the build” card to replay the paint reveals.
+
+## Personalize the portrait
+
+The hero uses an illustrated portrait derived from Rudra's supplied photo. The transparent cutout is in `assets/me-cutout.png`.
+
